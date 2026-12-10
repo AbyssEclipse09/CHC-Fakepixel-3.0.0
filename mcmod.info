@@ -1,0 +1,15 @@
+[
+  {
+    "modid": "chcfakepixel",
+    "name": "CHC Fakepixel",
+    "description": "Compass Helper and automatic triangulation utilities for Fakepixel SkyBlock.",
+    "version": "3.0.0",
+    "mcversion": "1.8.9",
+    "url": "",
+    "authorList": ["AbyssEclipse09"],
+    "credits": "CHC Fakepixel",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
