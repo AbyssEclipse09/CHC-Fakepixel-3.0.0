@@ -1,8 +1,8 @@
+
 package com.fakepixel.chc;
 
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.Minecraft;
 
 import java.io.IOException;
 
@@ -20,7 +20,7 @@ public class CHCPanel extends GuiScreen {
         buttonList.clear();
 
         int center = width / 2;
-        int top = height / 2 - 75;
+        int top = height / 2 - 45;
 
         buttonList.add(new GuiButton(
                 HUD_BUTTON, center - 100, top,
@@ -108,19 +108,52 @@ public class CHCPanel extends GuiScreen {
 
         drawDefaultBackground();
 
+        int center = width / 2;
+
         drawCenteredString(
                 fontRendererObj,
-                "CHC Fakepixel 3.0.0",
-                width / 2,
-                height / 2 - 105,
+                "CHC FAKEPIXEL 3.0.0",
+                center,
+                height / 2 - 115,
                 0x00FFFF
         );
 
         drawCenteredString(
                 fontRendererObj,
                 "Compass Helper and Triangulation",
-                width / 2,
-                height / 2 - 92,
+                center,
+                height / 2 - 101,
+                0xFFFFFF
+        );
+
+        drawCenteredString(
+                fontRendererObj,
+                "Player: " + (mc.thePlayer == null
+                        ? "Not available"
+                        : String.format("X %.1f  Z %.1f",
+                        mc.thePlayer.posX, mc.thePlayer.posZ)),
+                center,
+                height / 2 - 82,
+                0xAAAAAA
+        );
+
+        drawCenteredString(
+                fontRendererObj,
+                "First observation: "
+                        + (CHCState.firstReading == null
+                        ? "Not saved" : "Saved"),
+                center,
+                height / 2 - 65,
+                0xFFFFFF
+        );
+
+        drawCenteredString(
+                fontRendererObj,
+                "Second observation: "
+                        + (CHCState.secondReading == null
+                        ? "Not saved" : "Saved"),
+                center,
+                height / 2 - 53,
                 0xFFFFFF
         );
 
@@ -132,16 +165,16 @@ public class CHCPanel extends GuiScreen {
                     String.format("Target: X %.1f  Z %.1f",
                             CHCState.target.x,
                             CHCState.target.z),
-                    width / 2,
-                    height / 2 + 140,
+                    center,
+                    height / 2 + 145,
                     0x00FFFF
             );
         } else {
             drawCenteredString(
                     fontRendererObj,
                     "Target: Waiting for observations",
-                    width / 2,
-                    height / 2 + 140,
+                    center,
+                    height / 2 + 145,
                     0xAAAAAA
             );
         }
