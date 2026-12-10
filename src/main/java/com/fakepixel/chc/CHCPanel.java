@@ -22,35 +22,24 @@ public class CHCPanel extends GuiScreen {
         int center = width / 2;
         int top = height / 2 - 45;
 
-        buttonList.add(new GuiButton(
-                HUD_BUTTON, center - 100, top,
-                200, 20, getHudText()
-        ));
+        buttonList.add(new GuiButton(HUD_BUTTON,
+                center - 100, top, 200, 20, getHudText()));
 
-        buttonList.add(new GuiButton(
-                BEACON_BUTTON, center - 100, top + 25,
-                200, 20, getBeaconText()
-        ));
+        buttonList.add(new GuiButton(BEACON_BUTTON,
+                center - 100, top + 25, 200, 20, getBeaconText()));
 
-        buttonList.add(new GuiButton(
-                RESET_BUTTON, center - 100, top + 50,
-                200, 20, "Reset observations"
-        ));
+        buttonList.add(new GuiButton(RESET_BUTTON,
+                center - 100, top + 50, 200, 20,
+                "Reset observations"));
 
-        buttonList.add(new GuiButton(
-                SAVE_BUTTON, center - 100, top + 75,
-                95, 20, "Save"
-        ));
+        buttonList.add(new GuiButton(SAVE_BUTTON,
+                center - 100, top + 75, 95, 20, "Save"));
 
-        buttonList.add(new GuiButton(
-                LOAD_BUTTON, center + 5, top + 75,
-                95, 20, "Load"
-        ));
+        buttonList.add(new GuiButton(LOAD_BUTTON,
+                center + 5, top + 75, 95, 20, "Load"));
 
-        buttonList.add(new GuiButton(
-                CLOSE_BUTTON, center - 100, top + 105,
-                200, 20, "Close"
-        ));
+        buttonList.add(new GuiButton(CLOSE_BUTTON,
+                center - 100, top + 105, 200, 20, "Close"));
     }
 
     private String getHudText() {
@@ -101,82 +90,52 @@ public class CHCPanel extends GuiScreen {
     }
 
     @Override
-    public void drawScreen(
-            int mouseX,
-            int mouseY,
-            float partialTicks) {
+    public void drawScreen(int mouseX, int mouseY,
+                           float partialTicks) {
 
         drawDefaultBackground();
 
         int center = width / 2;
 
-        drawCenteredString(
-                fontRendererObj,
+        drawCenteredString(fontRendererObj,
                 "CHC FAKEPIXEL 3.0.0",
-                center,
-                height / 2 - 115,
-                0x00FFFF
-        );
+                center, height / 2 - 115, 0x00FFFF);
 
-        drawCenteredString(
-                fontRendererObj,
+        drawCenteredString(fontRendererObj,
                 "Compass Helper and Triangulation",
-                center,
-                height / 2 - 101,
-                0xFFFFFF
-        );
+                center, height / 2 - 101, 0xFFFFFF);
 
-        drawCenteredString(
-                fontRendererObj,
+        drawCenteredString(fontRendererObj,
                 "Player: " + (mc.thePlayer == null
                         ? "Not available"
                         : String.format("X %.1f  Z %.1f",
                         mc.thePlayer.posX, mc.thePlayer.posZ)),
-                center,
-                height / 2 - 82,
-                0xAAAAAA
-        );
+                center, height / 2 - 82, 0xAAAAAA);
 
-        drawCenteredString(
-                fontRendererObj,
+        drawCenteredString(fontRendererObj,
                 "First observation: "
                         + (CHCState.firstReading == null
                         ? "Not saved" : "Saved"),
-                center,
-                height / 2 - 65,
-                0xFFFFFF
-        );
+                center, height / 2 - 65, 0xFFFFFF);
 
-        drawCenteredString(
-                fontRendererObj,
+        drawCenteredString(fontRendererObj,
                 "Second observation: "
                         + (CHCState.secondReading == null
                         ? "Not saved" : "Saved"),
-                center,
-                height / 2 - 53,
-                0xFFFFFF
-        );
+                center, height / 2 - 53, 0xFFFFFF);
 
         super.drawScreen(mouseX, mouseY, partialTicks);
 
         if (CHCState.target != null) {
-            drawCenteredString(
-                    fontRendererObj,
+            drawCenteredString(fontRendererObj,
                     String.format("Target: X %.1f  Z %.1f",
                             CHCState.target.x,
                             CHCState.target.z),
-                    center,
-                    height / 2 + 145,
-                    0x00FFFF
-            );
+                    center, height / 2 + 145, 0x00FFFF);
         } else {
-            drawCenteredString(
-                    fontRendererObj,
+            drawCenteredString(fontRendererObj,
                     "Target: Waiting for observations",
-                    center,
-                    height / 2 + 145,
-                    0xAAAAAA
-            );
+                    center, height / 2 + 145, 0xAAAAAA);
         }
     }
 
