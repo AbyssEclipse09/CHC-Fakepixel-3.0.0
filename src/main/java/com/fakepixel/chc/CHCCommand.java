@@ -1,9 +1,11 @@
+
 package com.fakepixel.chc;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.util.BlockPos;
+import net.minecraft.util.ChatComponentText;
 
 import java.util.List;
 
@@ -25,10 +27,7 @@ public class CHCCommand extends CommandBase {
     }
 
     @Override
-    public void processCommand(
-            ICommandSender sender,
-            String[] args) {
-
+    public void processCommand(ICommandSender sender, String[] args) {
         Minecraft mc = Minecraft.getMinecraft();
 
         if (args.length == 0) {
@@ -44,58 +43,13 @@ public class CHCCommand extends CommandBase {
         String action = args[0].toLowerCase();
 
         if ("help".equals(action)) {
-            send(sender, "CHC Fakepixel 3.0.0 commands:");
-            send(sender, "/chc - Open the control panel");
-            send(sender, "/chc 1 - Save first observation");
-            send(sender, "/chc 2 - Save second observation");
-            send(sender, "/chc reset - Clear observations");
-            send(sender, "/chc hud - Toggle HUD");
-            send(sender, "/chc beacon - Toggle beacon");
-            send(sender, "/chc save - Save settings");
-            send(sender, "/chc load - Load settings");
+            send(sender, "CHC commands:");
+            send(sender, "/chc - Open panel");
             send(sender, "/chc status - Diagnostics");
-            send(sender, "/chc1 and /chc2 - Observation aliases");
-            return;
-        }
-
-        if ("1".equals(action) || "2".equals(action)) {
-            saveObservation("1".equals(action));
-            return;
-        }
-
-        if ("reset".equals(action)) {
-            CHCState.reset();
-            send(sender, "Observations reset.");
-            return;
-        }
-
-        if ("hud".equals(action)) {
-            CHCState.hudEnabled = !CHCState.hudEnabled;
-            CHCConfig.hudEnabled = CHCState.hudEnabled;
-            CHCStorage.save();
-            send(sender, "HUD: "
-                    + (CHCState.hudEnabled ? "ON" : "OFF"));
-            return;
-        }
-
-        if ("beacon".equals(action)) {
-            CHCState.beaconEnabled = !CHCState.beaconEnabled;
-            CHCConfig.beaconEnabled = CHCState.beaconEnabled;
-            CHCStorage.save();
-            send(sender, "Beacon: "
-                    + (CHCState.beaconEnabled ? "ON" : "OFF"));
-            return;
-        }
-
-        if ("save".equals(action)) {
-            CHCStorage.save();
-            send(sender, "CHC settings saved.");
-            return;
-        }
-
-        if ("load".equals(action)) {
-            CHCStorage.load();
-            send(sender, "CHC settings loaded.");
+            send(sender, "/chc 1 or /chc 2 - Save detected observations");
+            send(sender, "/tb1 <bearing> - Manual first bearing");
+            send(sender, "/tb2 <bearing> - Manual second bearing");
+            send(sender, "/chc reset - Reset observations");
             return;
         }
 
@@ -104,10 +58,22 @@ public class CHCCommand extends CommandBase {
             return;
         }
 
+        if ("reset".equals(action)) {
+            CHCState.reset();
+            CHCStorage.save();
+            send(sender, "Observations reset.");
+            return;
+        }
+
+        if ("1".equals(action) || "2".equals(action)) {
+            saveDetectedObservation("1".equals(action));
+            return;
+        }
+
         send(sender, "Unknown option. Use /chc help");
     }
 
-    private void saveObservation(boolean first) {
+    private void saveDetectedObservation(boolean first) {
         Minecraft mc = Minecraft.getMinecraft();
 
         if (mc.thePlayer == null) {
@@ -115,26 +81,30 @@ public class CHCCommand extends CommandBase {
         }
 
         if (!CompassDetector.hasDetectedNeedleAngle()) {
-            mc.thePlayer.addChatMessage(
-                    new net.minecraft.util.ChatComponentText(
-                            "CHC: No verified compass needle angle yet."
-                    )
-            );
+            send(mc.thePlayer, "No detected compass angle. Use /tb1 or /tb2 with a manual bearing.");
             return;
         }
 
-        float playerYaw = CompassDetector.getPlayerYaw();
-        float needleYaw = CompassDetector.getDetectedNeedleAngle();
+        float yaw = CompassDetector.getPlayerYaw();
+        float needle = CompassDetector.getDetectedNeedleAngle();
 
-        double bearing = CompassReading.normalize(
-                playerYaw + needleYaw
-        );
+        double bearing = CompassReading.normalize(yaw + needle);
+
+        saveReading(first, bearing);
+    }
+
+    public static void saveReading(boolean first, double bearing) {
+        Minecraft mc = Minecraft.getMinecraft();
+
+        if (mc.thePlayer == null) {
+            return;
+        }
 
         CompassReading reading = new CompassReading(
                 mc.thePlayer.posX,
                 mc.thePlayer.posZ,
-                playerYaw,
-                needleYaw,
+                mc.thePlayer.rotationYaw,
+                (float) bearing,
                 bearing
         );
 
@@ -146,19 +116,15 @@ public class CHCCommand extends CommandBase {
 
         CHCStorage.save();
 
-        mc.thePlayer.addChatMessage(
-                new net.minecraft.util.ChatComponentText(
-                        "CHC: " + (first ? "First" : "Second")
-                                + " observation saved. Bearing: "
-                                + String.format("%.1f", bearing)
-                )
-        );
+        mc.thePlayer.addChatMessage(new ChatComponentText(
+                "CHC: " + (first ? "First" : "Second")
+                        + " bearing saved: "
+                        + String.format("%.1f", bearing)
+        ));
     }
 
     private void send(ICommandSender sender, String message) {
-        sender.addChatMessage(
-                new net.minecraft.util.ChatComponentText(message)
-        );
+        sender.addChatMessage(new ChatComponentText(message));
     }
 
     @Override
@@ -169,10 +135,7 @@ public class CHCCommand extends CommandBase {
 
         if (args.length == 1) {
             return getListOfStringsMatchingLastWord(
-                    args,
-                    "help", "1", "2", "reset",
-                    "hud", "beacon", "save",
-                    "load", "status"
+                    args, "help", "1", "2", "reset", "status"
             );
         }
 
